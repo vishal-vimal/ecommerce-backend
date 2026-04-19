@@ -1,0 +1,18 @@
+:root {
+  --bg: #0f1115;
+  --bg-secondary: #151821;
+  --card: #1b1f2a;
+  --border: #2a3040;
+  --text-primary: #f5f7fa;
+  --text-secondary: #a1a8b8;
+  --accent: #7c5cff;
+  --accent-hover: #9b84ff;
+}
+
+.surface-border {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.text-balance {
+  text-wrap: balance;
+}

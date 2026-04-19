@@ -1,0 +1,38 @@
+
+> ecommerce-premium-frontend@1.0.0 dev
+> next dev
+
+   ▲ Next.js 15.5.15
+   - Local:        http://localhost:3000
+   - Network:      http://192.168.1.14:3000
+
+ ✓ Starting...
+ ✓ Ready in 1540ms
+ ○ Compiling / ...
+ ✓ Compiled / in 2.5s (1505 modules)
+ GET / 200 in 2968ms
+ GET / 200 in 160ms
+ GET / 200 in 150ms
+ GET / 200 in 156ms
+ ○ Compiling /register ...
+ ✓ Compiled /register in 1260ms (1514 modules)
+ GET /register 200 in 1449ms
+ GET /register 200 in 64ms
+ GET / 200 in 223ms
+ GET /register 200 in 54ms
+ GET /register 200 in 413ms
+ GET /register 200 in 153ms
+ GET / 200 in 236ms
+ ○ Compiling /login ...
+ ✓ Compiled /login in 1520ms (1521 modules)
+ GET /login 200 in 2123ms
+ ✓ Compiled in 684ms (694 modules)
+ GET /login 200 in 513ms
+ GET /register 200 in 300ms
+ GET /register 200 in 295ms
+ ○ Compiling /products ...
+ ✓ Compiled /products in 1281ms (1551 modules)
+ GET /products 200 in 1770ms
+ GET /products 200 in 161ms
+ GET /products 200 in 201ms
+ GET / 200 in 717ms

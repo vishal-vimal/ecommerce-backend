@@ -1,0 +1,17 @@
+const express = require("express");
+
+const authMiddleware = require("../middleware/authMiddleware");
+const {
+  getProductReviews,
+  upsertProductReview,
+} = require("../controllers/reviewController");
+
+const router = express.Router({ mergeParams: true });
+
+// POST /api/reviews/:id - create/update review for a product
+router.post("/:id", authMiddleware, upsertProductReview);
+
+// GET /api/reviews/:id - get reviews for a product
+router.get("/:id", getProductReviews);
+
+module.exports = router;

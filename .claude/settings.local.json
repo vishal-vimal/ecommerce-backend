@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node server.js)",
+      "Bash(curl -s http://localhost:5000/api/health)",
+      "Bash(rm -f backend.log)",
+      "Bash(curl -s http://localhost:5000/api/products)",
+      "Bash(curl *)",
+      "Bash(npm run *)"
+    ]
+  }
+}
