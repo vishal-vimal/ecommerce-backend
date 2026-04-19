@@ -93,6 +93,7 @@ export default function Navbar() {
           {isAuthenticated ? (
             <Link
               href="/wishlist"
+              aria-label="Wishlist"
               className="market-tab relative inline-flex h-11 w-11 items-center justify-center px-0 py-0 text-text-primary"
             >
               <Heart className="h-5 w-5" />
@@ -101,6 +102,7 @@ export default function Navbar() {
 
           <Link
             href="/cart"
+            aria-label="Cart"
             className="market-tab relative inline-flex h-11 w-11 items-center justify-center px-0 py-0 text-text-primary"
           >
             <ShoppingBag className="h-5 w-5" />

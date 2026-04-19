@@ -69,19 +69,39 @@ export async function getProductById(productId) {
 }
 
 export async function getProductReviews(productId) {
-  return fetchJson(`/api/products/${productId}/reviews`, {
+  return fetchJson(`/api/reviews/${productId}`, {
     cache: "no-store",
   });
 }
 
-export async function submitProductReview(productId, payload, token) {
-  return fetchJson(`/api/products/${productId}/reviews`, {
+export async function submitReview(productId, payload, token) {
+  return fetchJson(`/api/reviews/${productId}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(payload),
+  });
+}
+
+export const submitProductReview = submitReview;
+
+export async function deleteReview(reviewId, token) {
+  return fetchJson(`/api/reviews/${reviewId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+export async function getUserReviews(token) {
+  return fetchJson("/api/reviews/me", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
   });
 }
 
@@ -192,6 +212,46 @@ export async function getProfile(token) {
   });
 }
 
+export async function saveSearchQuery(query, token) {
+  return fetchJson("/api/history", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ query }),
+  });
+}
+
+export async function getSearchHistory(token) {
+  const payload = await fetchJson("/api/history", {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
+
+  return Array.isArray(payload?.data) ? payload.data : [];
+}
+
+export async function deleteSearchEntry(id, token) {
+  return fetchJson(`/api/history/${id}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
+export async function clearSearchHistory(token) {
+  return fetchJson("/api/history", {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+}
+
 export async function getWishlist(token) {
   return fetchJson("/api/wishlist", {
     headers: {
@@ -201,18 +261,18 @@ export async function getWishlist(token) {
   });
 }
 
-export async function addToWishlist(payload, token) {
+export async function addToWishlist(productId, token) {
   return fetchJson("/api/wishlist", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ productId }),
   });
 }
 
-export async function removeWishlistItem(productId, token) {
+export async function removeFromWishlist(productId, token) {
   return fetchJson(`/api/wishlist/${productId}`, {
     method: "DELETE",
     headers: {
@@ -220,6 +280,8 @@ export async function removeWishlistItem(productId, token) {
     },
   });
 }
+
+export const removeWishlistItem = removeFromWishlist;
 
 export async function moveWishlistItemToCart(productId, token) {
   return fetchJson(`/api/wishlist/${productId}/move-to-cart`, {

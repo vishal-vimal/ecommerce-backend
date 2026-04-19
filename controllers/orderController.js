@@ -5,11 +5,69 @@ const Order = require("../models/Order");
 const getPopulatedCart = (userId) =>
   Cart.findOne({ user: userId }).populate("items.product");
 
+const sanitizeString = (value) =>
+  typeof value === "string" ? value.trim() : "";
+
+const normalizeShippingAddress = (shippingAddress) => {
+  if (!shippingAddress || typeof shippingAddress !== "object") {
+    return null;
+  }
+
+  const normalizedAddressLine1 =
+    sanitizeString(shippingAddress.addressLine1) || sanitizeString(shippingAddress.address);
+
+  return {
+    fullName: sanitizeString(shippingAddress.fullName),
+    phone: sanitizeString(shippingAddress.phone),
+    addressLine1: normalizedAddressLine1,
+    addressLine2: sanitizeString(shippingAddress.addressLine2),
+    city: sanitizeString(shippingAddress.city),
+    state: sanitizeString(shippingAddress.state),
+    postalCode: sanitizeString(shippingAddress.postalCode),
+    country: sanitizeString(shippingAddress.country),
+  };
+};
+
+const validateOrderPayload = (shippingAddress, paymentMethod) => {
+  const errors = [];
+
+  if (!shippingAddress) {
+    errors.push("Shipping address is required.");
+  } else {
+    const requiredFields = [
+      ["fullName", "Shipping full name is required."],
+      ["addressLine1", "Shipping address is required."],
+      ["city", "Shipping city is required."],
+      ["postalCode", "Shipping postal code is required."],
+      ["country", "Shipping country is required."],
+    ];
+
+    requiredFields.forEach(([field, message]) => {
+      if (!shippingAddress[field]) {
+        errors.push(message);
+      }
+    });
+  }
+
+  if (!sanitizeString(paymentMethod)) {
+    errors.push("Payment method is required.");
+  }
+
+  return errors;
+};
+
 exports.createOrder = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { shippingAddress, paymentMethod } = req.body || {};
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const shippingAddress = normalizeShippingAddress(body.shippingAddress);
+    const paymentMethod = sanitizeString(body.paymentMethod);
+    const validationErrors = validateOrderPayload(shippingAddress, paymentMethod);
     const cart = await getPopulatedCart(userId);
+
+    if (validationErrors.length > 0) {
+      return res.status(400).json({ errors: validationErrors });
+    }
 
     if (!cart || cart.items.length === 0) {
       return res.status(400).json({ message: "Cart is empty." });

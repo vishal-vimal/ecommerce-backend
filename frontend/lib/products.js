@@ -1,11 +1,13 @@
 export const FALLBACK_PRODUCT_IMAGE = "/assets/product-bag.svg";
 
-export const formatPrice = (price) =>
+export const formatINR = (price) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(Number.isFinite(Number(price)) ? Number(price) : 0);
+
+export const formatPrice = formatINR;
 
 const toIdString = (value) => {
   if (!value) {

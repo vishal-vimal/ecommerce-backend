@@ -23,10 +23,15 @@ const sanitizeUser = (user) => ({
   email: user?.email || "",
 });
 
+const getRequestBody = (req) =>
+  req.body && typeof req.body === "object" ? req.body : {};
+
 exports.registerUser = async (req, res) => {
   try {
-    const email = req.body.email?.trim().toLowerCase();
-    const password = req.body.password;
+    const body = getRequestBody(req);
+    const email =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : undefined;
+    const password = body.password;
     const errors = validateCredentials(email, password);
 
     if (errors.length > 0) {
@@ -61,8 +66,10 @@ exports.registerUser = async (req, res) => {
 
 exports.loginUser = async (req, res) => {
   try {
-    const email = req.body.email?.trim().toLowerCase();
-    const password = req.body.password;
+    const body = getRequestBody(req);
+    const email =
+      typeof body.email === "string" ? body.email.trim().toLowerCase() : undefined;
+    const password = body.password;
     const errors = validateCredentials(email, password);
 
     if (errors.length > 0) {

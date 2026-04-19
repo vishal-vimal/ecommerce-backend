@@ -3,13 +3,19 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { AlertCircle, SlidersHorizontal, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useAuth } from "@/components/AuthProvider";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ProductCard from "@/components/ProductCard";
 import ProductCardSkeleton from "@/components/ProductCardSkeleton";
 import SearchBar from "@/components/SearchBar";
 import SectionTitle from "@/components/SectionTitle";
-import { getProducts } from "@/lib/api";
+import {
+  deleteSearchEntry,
+  getProducts,
+  getSearchHistory,
+  saveSearchQuery,
+} from "@/lib/api";
 import { normalizeProduct } from "@/lib/products";
 
 const sortOptions = [
@@ -30,10 +36,12 @@ export default function ProductDiscoveryView() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { isAuthenticated, token } = useAuth();
   const [isPending, startTransition] = useTransition();
 
   const [products, setProducts] = useState([]);
   const [catalog, setCatalog] = useState([]);
+  const [searchHistory, setSearchHistory] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -53,7 +61,7 @@ export default function ProductDiscoveryView() {
         if (isMounted) {
           setCatalog(Array.isArray(response) ? response.map(normalizeProduct) : []);
         }
-      } catch (catalogError) {
+      } catch (_catalogError) {
         if (isMounted) {
           setCatalog([]);
         }
@@ -66,6 +74,34 @@ export default function ProductDiscoveryView() {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadSearchHistory() {
+      try {
+        const response = await getSearchHistory(token);
+
+        if (isMounted) {
+          setSearchHistory(Array.isArray(response) ? response : []);
+        }
+      } catch (_historyError) {
+        if (isMounted) {
+          setSearchHistory([]);
+        }
+      }
+    }
+
+    if (isAuthenticated && token) {
+      loadSearchHistory();
+    } else {
+      setSearchHistory([]);
+    }
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isAuthenticated, token]);
 
   useEffect(() => {
     let isMounted = true;
@@ -128,7 +164,9 @@ export default function ProductDiscoveryView() {
     };
   }, [catalog]);
 
-  const hasActiveFilters = Boolean(search || category || minPrice || maxPrice || (sort && sort !== "newest"));
+  const hasActiveFilters = Boolean(
+    search || category || minPrice || maxPrice || (sort && sort !== "newest")
+  );
 
   const updateQueryParams = (updates) => {
     const nextParams = new URLSearchParams(searchParams.toString());
@@ -155,6 +193,50 @@ export default function ProductDiscoveryView() {
     });
   };
 
+  const handleSearchSubmit = async (value) => {
+    const nextValue = value.trim();
+
+    if (isAuthenticated && token && nextValue) {
+      try {
+        const response = await saveSearchQuery(nextValue, token);
+        const nextEntry = response?.data;
+        const nextEntryId =
+          nextEntry?._id?.toString?.() || nextEntry?.id?.toString?.() || "";
+
+        if (nextEntryId) {
+          setSearchHistory((current) => {
+            const nextEntries = current.filter((item) => {
+              const itemId = item?._id?.toString?.() || item?.id?.toString?.() || "";
+              const itemQuery = item?.query?.trim?.().toLowerCase?.() || "";
+
+              return itemId !== nextEntryId && itemQuery !== nextValue.toLowerCase();
+            });
+
+            return [nextEntry, ...nextEntries];
+          });
+        }
+      } catch (_saveHistoryError) {
+        // Search should continue even if history persistence fails.
+      }
+    }
+
+    updateQueryParams({ search: nextValue });
+  };
+
+  const handleDeleteSearchEntry = async (id) => {
+    try {
+      await deleteSearchEntry(id, token);
+      setSearchHistory((current) =>
+        current.filter((item) => {
+          const itemId = item?._id?.toString?.() || item?.id?.toString?.() || "";
+          return itemId !== id;
+        })
+      );
+    } catch (_deleteHistoryError) {
+      // Deleting a suggestion should not block search interactions.
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background text-text-primary">
       <Navbar />
@@ -171,7 +253,10 @@ export default function ProductDiscoveryView() {
             <div className="mt-8 grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
               <SearchBar
                 initialValue={search}
-                onSearch={(value) => updateQueryParams({ search: value })}
+                onSearch={handleSearchSubmit}
+                recentSearches={searchHistory}
+                enableRecentSearches={isAuthenticated}
+                onDeleteRecentSearch={handleDeleteSearchEntry}
                 placeholder="Search products, categories, or gift ideas..."
                 containerClassName="h-14 rounded-[22px]"
               />
@@ -248,7 +333,10 @@ export default function ProductDiscoveryView() {
               </label>
 
               {hasActiveFilters ? (
-                <button onClick={clearFilters} className="market-button-secondary rounded-[22px] px-4 py-3">
+                <button
+                  onClick={clearFilters}
+                  className="market-button-secondary rounded-[22px] px-4 py-3"
+                >
                   <X className="h-4 w-4" />
                   Clear filters
                 </button>

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, MapPin, ShoppingBag, User2 } from "lucide-react";
+import { LogOut, MapPin, ShoppingBag, Star, User2 } from "lucide-react";
 import ProtectedPageShell from "@/components/ProtectedPageShell";
 import { useAuth } from "@/components/AuthProvider";
 import { getOrders, getProfile } from "@/lib/api";
@@ -147,7 +147,18 @@ export default function AccountPage() {
                 </div>
               </div>
 
-              <button onClick={handleLogout} className="market-button-secondary mt-8 w-full">
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                <Link href="/orders" className="market-button-secondary w-full">
+                  <ShoppingBag className="h-4 w-4" />
+                  Order History
+                </Link>
+                <Link href="/account/reviews" className="market-button-secondary w-full">
+                  <Star className="h-4 w-4" />
+                  My Reviews
+                </Link>
+              </div>
+
+              <button onClick={handleLogout} className="market-button-secondary mt-4 w-full">
                 <LogOut className="h-4 w-4" />
                 Logout
               </button>
@@ -215,9 +226,14 @@ export default function AccountPage() {
                 </div>
               </div>
 
-              <Link href="/orders" className="market-button-secondary">
-                View all orders
-              </Link>
+              <div className="flex flex-wrap gap-3">
+                <Link href="/orders" className="market-button-secondary">
+                  View all orders
+                </Link>
+                <Link href="/account/reviews" className="market-button-secondary">
+                  My Reviews
+                </Link>
+              </div>
             </div>
 
             {recentOrders.length === 0 ? (

@@ -6,11 +6,12 @@ import { Heart, LoaderCircle, ShoppingBag, Trash2 } from "lucide-react";
 import ProtectedPageShell from "@/components/ProtectedPageShell";
 import { useAuth } from "@/components/AuthProvider";
 import {
+  addToCart,
   getWishlist,
-  moveWishlistItemToCart,
-  removeWishlistItem,
+  removeFromWishlist,
 } from "@/lib/api";
-import { FALLBACK_PRODUCT_IMAGE, formatPrice } from "@/lib/products";
+import { FALLBACK_PRODUCT_IMAGE, formatINR } from "@/lib/products";
+import { normalizeWishlistItems } from "@/lib/wishlist";
 
 export default function WishlistPage() {
   const { token } = useAuth();
@@ -53,14 +54,14 @@ export default function WishlistPage() {
     };
   }, [token]);
 
-  const items = wishlistData?.wishlist?.items || [];
+  const items = normalizeWishlistItems(wishlistData);
 
   const handleRemove = async (productId) => {
     try {
       setActiveProductId(productId);
       setActionError("");
       setActionMessage("");
-      const response = await removeWishlistItem(productId, token);
+      const response = await removeFromWishlist(productId, token);
       setWishlistData(response);
       setActionMessage(response.message || "Product removed from wishlist.");
     } catch (actionLoadError) {
@@ -72,17 +73,22 @@ export default function WishlistPage() {
     }
   };
 
-  const handleMoveToCart = async (productId) => {
+  const handleAddToCart = async (productId) => {
     try {
       setActiveProductId(productId);
       setActionError("");
       setActionMessage("");
-      const response = await moveWishlistItemToCart(productId, token);
-      setWishlistData(response);
-      setActionMessage(response.message || "Product moved to cart.");
+      await addToCart(
+        {
+          productId,
+          quantity: 1,
+        },
+        token
+      );
+      setActionMessage("Product added to cart.");
     } catch (actionLoadError) {
       setActionError(
-        actionLoadError.message || "Unable to move this item to cart right now."
+        actionLoadError.message || "Unable to add this item to cart right now."
       );
     } finally {
       setActiveProductId("");
@@ -93,7 +99,7 @@ export default function WishlistPage() {
     <ProtectedPageShell
       eyebrow="My Wishlist"
       title="Your saved picks, ready whenever you are."
-      description="Keep premium finds in one clean list, remove them anytime, or move them straight into checkout-ready cart flow."
+      description="Keep premium finds in one clean list, remove them anytime, or add them to your cart whenever you are ready."
     >
       {isLoading ? (
         <div className="grid gap-4">
@@ -116,7 +122,7 @@ export default function WishlistPage() {
         </div>
       ) : items.length === 0 ? (
         <div className="rounded-[28px] border border-gray-200 bg-secondary/70 p-8 text-sm text-text-secondary">
-          <p>Your wishlist is empty right now. Save products from any product detail page and they will appear here.</p>
+          <p>Your wishlist is empty right now. Save products from any product card or product detail page and they will appear here.</p>
           <Link href="/products" className="market-button mt-5">
             Continue browsing
           </Link>
@@ -137,8 +143,7 @@ export default function WishlistPage() {
 
           {items.map((item, index) => {
             const product = item.product || {};
-            const productId =
-              product._id?.toString?.() || product.id?.toString?.() || `${index}`;
+            const productId = product.id || `${index}`;
             const isActing = activeProductId === productId;
 
             return (
@@ -176,7 +181,7 @@ export default function WishlistPage() {
                       </div>
 
                       <p className="text-lg font-semibold text-text-primary">
-                        {formatPrice(product.price)}
+                        {formatINR(product.price)}
                       </p>
                     </div>
 
@@ -194,12 +199,12 @@ export default function WishlistPage() {
                         ) : null}
 
                         <button
-                          onClick={() => handleMoveToCart(productId)}
+                          onClick={() => handleAddToCart(productId)}
                           disabled={isActing}
                           className="market-button gap-2 px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           <ShoppingBag className="h-4 w-4" />
-                          Move to cart
+                          Add to cart
                         </button>
                         <button
                           onClick={() => handleRemove(productId)}

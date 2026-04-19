@@ -1,72 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Heart } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
-import { addToWishlist, getWishlist, removeWishlistItem } from "@/lib/api";
+import WishlistButton from "@/components/WishlistButton";
 import { formatPrice, normalizeProduct } from "@/lib/products";
 
 export default function ProductCard({ product }) {
   const item = normalizeProduct(product);
   const { token } = useAuth();
-  const [isWishlisted, setIsWishlisted] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    if (!token) {
-      setIsWishlisted(false);
-      return;
-    }
-
-    let isMounted = true;
-
-    async function checkWishlist() {
-      try {
-        const response = await getWishlist(token);
-        const items = response?.wishlist?.items || [];
-        const productIds = items.map((i) =>
-          i?.product?._id?.toString?.() ||
-          i?.product?.id?.toString?.() ||
-          i?.product?.toString?.()
-        );
-        if (isMounted) {
-          setIsWishlisted(productIds.includes(item.id));
-        }
-      } catch {
-        if (isMounted) setIsWishlisted(false);
-      }
-    }
-
-    checkWishlist();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [token, item.id]);
-
-  const handleWishlistToggle = async (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (!token || isLoading) return;
-
-    setIsLoading(true);
-    try {
-      if (isWishlisted) {
-        await removeWishlistItem(item.id, token);
-        setIsWishlisted(false);
-      } else {
-        await addToWishlist({ productId: item.id }, token);
-        setIsWishlisted(true);
-      }
-    } catch {
-      // Silent fail - user can retry
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <Link href={`/product/${item.id}`} className="block h-full">
@@ -85,18 +28,7 @@ export default function ProductCard({ product }) {
             {formatPrice(item.price)}
           </span>
           {token && (
-            <button
-              onClick={handleWishlistToggle}
-              disabled={isLoading}
-              className={`absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-all disabled:opacity-60 ${
-                isWishlisted
-                  ? "bg-text-primary text-white"
-                  : "bg-white text-text-primary hover:bg-secondary"
-              }`}
-              aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-            >
-              <Heart className={`h-4 w-4 ${isWishlisted ? "fill-current" : ""}`} />
-            </button>
+            <WishlistButton productId={item.id} />
           )}
         </div>
 

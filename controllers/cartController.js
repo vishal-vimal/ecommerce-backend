@@ -15,6 +15,9 @@ const MAX_RECOMMENDATIONS = 6;
 const getUniqueNonEmptyStrings = (values) =>
   [...new Set(values.filter((value) => typeof value === "string" && value.trim()))];
 
+const getRequestBody = (req) =>
+  req.body && typeof req.body === "object" ? req.body : {};
+
 const buildRecommendations = async (cart) => {
   if (!cart || cart.items.length === 0) {
     return [];
@@ -95,7 +98,7 @@ const buildRecommendations = async (cart) => {
 exports.addToCart = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { productId, quantity = 1 } = req.body;
+    const { productId, quantity = 1 } = getRequestBody(req);
 
     if (!mongoose.Types.ObjectId.isValid(productId)) {
       return res.status(400).json({ message: "Invalid product id" });
@@ -179,7 +182,7 @@ exports.updateCartQuantity = async (req, res) => {
   try {
     const userId = req.user.id;
     const { productId } = req.params;
-    const { quantity } = req.body;
+    const { quantity } = getRequestBody(req);
 
     if (!mongoose.Types.ObjectId.isValid(productId)) {
       return res.status(400).json({ message: "Invalid product id" });
